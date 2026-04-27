@@ -1,3 +1,19 @@
 spring:
   application:
     name: fintech_system
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/steentoons_fintech_system
+    username: postgres
+    password: "@Fordraptor123"
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Use 'update' for dev, 'validate' for prod
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
