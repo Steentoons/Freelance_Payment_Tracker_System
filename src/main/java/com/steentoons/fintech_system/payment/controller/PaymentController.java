@@ -2,24 +2,33 @@ package com.steentoons.fintech_system.payment.controller;
 
 import com.steentoons.fintech_system.common.api_response.ApiResponse;
 import com.steentoons.fintech_system.common.api_response.Meta;
+import com.steentoons.fintech_system.payment.entity.PaymentStatus;
 import com.steentoons.fintech_system.payment.payloads.PaymentRequest;
 import com.steentoons.fintech_system.payment.payloads.PaymentResponse;
+import com.steentoons.fintech_system.payment.payloads.simulate.SimulatePaymentRequest;
+import com.steentoons.fintech_system.payment.payloads.simulate.SimulatePaymentResponse;
 import com.steentoons.fintech_system.payment.service.PaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jdk.jshell.Snippet;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.concurrent.CompletableFuture;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/payments")
+@Slf4j
 public class PaymentController {
     final PaymentService paymentService;
 
@@ -43,8 +52,30 @@ public class PaymentController {
         return ResponseEntity.ok(responseBody);
     }
 
-//    @PostMapping(path = "/simulate-payment")
-//    public ResponseEntity<> simulatePayment(@Valid @RequestBody request) {
-//
-//    }
+    @PostMapping(path = "/simulate-payment")
+    public ResponseEntity<ApiResponse<SimulatePaymentResponse>> simulatePayment(@Valid @RequestBody SimulatePaymentRequest request, HttpServletRequest httpServletRequest) throws InterruptedException {
+
+        log.info("Delaying payment simulation");
+        Thread.sleep(3000);
+
+        PaymentStatus randomStatus = PaymentStatus.values()[ThreadLocalRandom.current().nextInt(PaymentStatus.values().length)];
+
+        Meta metadata = Meta.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.OK.value())
+                .path(httpServletRequest.getRequestURI())
+                .message("Payment simulation successful")
+                .build();
+
+        SimulatePaymentResponse responseData = SimulatePaymentResponse.builder()
+                .status(randomStatus)
+                .build();
+
+        ApiResponse<SimulatePaymentResponse> apiResponse = ApiResponse.<SimulatePaymentResponse>builder()
+                .metadata(metadata)
+                .data(responseData)
+                .build();
+
+        return ResponseEntity.ok(apiResponse);
+    }
 }
