@@ -1,5 +1,7 @@
-package com.steentoons.fintech_system.error;
+package com.steentoons.fintech_system.common.exception;
 
+import com.steentoons.fintech_system.common.api_response.ApiResponse;
+import com.steentoons.fintech_system.common.api_response.Meta;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +20,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<Object>> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         String errorMessage = ex.getBindingResult().getFieldErrors().stream()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining(", "));
@@ -30,24 +32,29 @@ public class GlobalExceptionHandler {
 
     // No body or bad body sent on request
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiError> handleNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<Object>> handleNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.BAD_REQUEST, "Required request body is missing or malformed", request);
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ApiError> handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<Object>> handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
-    public ResponseEntity<ApiError> buildResponse(HttpStatus status, String message, HttpServletRequest request) {
-        ApiError error = ApiError.builder()
+    public ResponseEntity<ApiResponse<Object>> buildResponse(HttpStatus status, String message, HttpServletRequest request) {
+        Meta metadata = Meta.builder()
                 .timestamp(LocalDateTime.now())
-                .status(status.value())
-                .error(status.getReasonPhrase())
-                .message(message)
                 .path(request.getRequestURI())
+                .status(status.value())
+                .message(message)
                 .build();
 
-        return new ResponseEntity<>(error, status);
+        ApiResponse<Object> apiResponse = ApiResponse.<Object>builder()
+                .data(null)
+                .affected_records(0)
+                .metadata(metadata)
+                .build();
+
+        return new ResponseEntity<>(apiResponse, status);
     }
 }
