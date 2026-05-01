@@ -35,7 +35,7 @@ public class Payment {
     private PaymentStatus status;
 
     @Column(nullable = false)
-    private String reference;
+    private UUID reference;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

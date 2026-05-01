@@ -2,9 +2,12 @@ package com.steentoons.fintech_system.payment.controller;
 
 import com.steentoons.fintech_system.common.api_response.ApiResponse;
 import com.steentoons.fintech_system.common.api_response.Meta;
+import com.steentoons.fintech_system.payment.entity.Payment;
 import com.steentoons.fintech_system.payment.entity.PaymentStatus;
 import com.steentoons.fintech_system.payment.payloads.PaymentRequest;
 import com.steentoons.fintech_system.payment.payloads.PaymentResponse;
+import com.steentoons.fintech_system.payment.payloads.callback.PaymentCallbackRequest;
+import com.steentoons.fintech_system.payment.payloads.callback.PaymentCallbackResponse;
 import com.steentoons.fintech_system.payment.payloads.simulate.SimulatePaymentRequest;
 import com.steentoons.fintech_system.payment.payloads.simulate.SimulatePaymentResponse;
 import com.steentoons.fintech_system.payment.service.PaymentService;
@@ -77,5 +80,25 @@ public class PaymentController {
                 .build();
 
         return ResponseEntity.ok(apiResponse);
+    }
+
+    @PostMapping(path = "/callback")
+    public ResponseEntity<ApiResponse<PaymentCallbackResponse>> callbackPayment(@Valid @RequestBody PaymentCallbackRequest request, HttpServletRequest httpServletRequest) {
+        PaymentCallbackResponse payment = paymentService.callbackPayment(request);
+
+        Meta metadata = Meta.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.OK.value())
+                .message("payment callback successful")
+                .path(httpServletRequest.getRequestURI())
+                .build();
+
+        ApiResponse<PaymentCallbackResponse> response = ApiResponse.<PaymentCallbackResponse>builder()
+                .metadata(metadata)
+                .data(payment)
+                .affected_records(1)
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 }

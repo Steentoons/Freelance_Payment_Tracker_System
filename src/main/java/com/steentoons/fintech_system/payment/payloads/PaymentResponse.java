@@ -25,4 +25,5 @@ public class PaymentResponse {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private OffsetDateTime createdAt;
+    private UUID reference;
 }

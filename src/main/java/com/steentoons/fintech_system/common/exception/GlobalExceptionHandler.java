@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
     // No body or bad body sent on request
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Object>> handleNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        return buildResponse(HttpStatus.BAD_REQUEST, "Required request body is missing or malformed", request);
+        return buildResponse(HttpStatus.BAD_REQUEST, "Required request body is missing or malformed, or invalid field types", request);
     }
 
     @ExceptionHandler(EntityNotFoundException.class)

@@ -1,12 +1,18 @@
 package com.steentoons.fintech_system.payment.payloads.callback;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.steentoons.fintech_system.payment.entity.PaymentStatus;
+import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class PaymentCallbackResponse {
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime timestamp;
-    private String message;
-    private String path;
+    private PaymentStatus status;
+    private UUID reference;
 }
