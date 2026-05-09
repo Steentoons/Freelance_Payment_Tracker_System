@@ -7,6 +7,7 @@ import org.springframework.data.annotation.CreatedDate;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -34,10 +35,10 @@ public class Payment {
     private PaymentStatus status;
 
     @Column(nullable = false)
-    private String reference;
+    private UUID reference;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+    private OffsetDateTime createdAt;
 
 }

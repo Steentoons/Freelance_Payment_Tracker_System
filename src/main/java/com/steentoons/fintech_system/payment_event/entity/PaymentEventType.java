@@ -7,5 +7,7 @@ public enum PaymentEventType {
     INITIATED,
     SENT_TO_CLIENT,
     CALL_BACK_RECEIVED,
-    PAYMENT_PAID
+    PAYMENT_PAID,
+    PAYMENT_FAILED,
+    TIMEOUT_FAILED
 }
