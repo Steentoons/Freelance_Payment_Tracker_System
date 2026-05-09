@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/payments")
+    @RequestMapping("/payments")
 @Slf4j
 public class PaymentController {
     final PaymentService paymentService;
